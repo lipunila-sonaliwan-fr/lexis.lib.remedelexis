@@ -22,7 +22,7 @@ RMD_PRET = faux
 RMD_CACHE_SUG = {}
 
 fonction VERSION() : chaine
-retourner "remede 1.0 (Lexis+)"
+retourner "remede 1.1 (Lexis+)"
 
 && --- ouverture -----------------------------------------------------------------------
 
@@ -197,7 +197,8 @@ retourner joindre(morceaux, car(10) + "---" + car(10) + car(10))
 
 fonction SUGGESTIONS(mot : chaine, nombre) : table
   && Propositions pour un mot (les plus probables d'abord) : même mot sans accents, fautes
-  && de frappe (Damerau-Levenshtein ≤ 2), même son (code phonétique français).
+  && de frappe (Damerau-Levenshtein ≤ 2), même son (code phonétique français). Elles suivent
+  && la casse du mot : « Maisn » -> « Maison », « MAISN » -> « MAISON ».
   RMD_VERIFIER_OUVERT()
   si estnul(nombre)
     nombre = 6
@@ -207,17 +208,24 @@ fonction SUGGESTIONS(mot : chaine, nombre) : table
   si non estnul(RMD_CACHE_SUG[cle_cache])
     retourner copier(RMD_CACHE_SUG[cle_cache])
   finsi
-  locale res = RMD_PROPOSER(m, nombre)
+  locale res = RMD_CASSE(RMD_PROPOSER(m, nombre), m)
   RMD_CACHE_SUG[cle_cache] = res
 retourner copier(res)
+
+fonction RMD_SUG(w, n) : table
+  && propositions (aucune si n <= 0 : vérification rapide, pour souligner les fautes)
+  si n <= 0
+    retourner {}
+  finsi
+retourner SUGGESTIONS(w, n)
 
 fonction VERIFIER(texte : chaine, options) : table
   && Vérifie l'orthographe d'un texte. Renvoie la liste des mots inconnus :
   &&   {numero, mot, debut, longueur, suggestions}
   && numero : rang du mot dans le texte (1 = premier mot ; les nombres comptent),
   && debut : position du premier caractère (1 = début du texte), longueur en caractères.
-  && options : {suggestions = 5, ignorer = {mots...}, majuscules = vrai (ignore les mots
-  && entièrement en majuscules, sigles), nombres = faux}
+  && options : {suggestions = 5 (0 : aucune, vérification rapide), ignorer = {mots...},
+  && majuscules = vrai (ignore les mots entièrement en majuscules, sigles)}
   RMD_VERIFIER_OUVERT()
   si estnul(options)
     options = {}
@@ -263,7 +271,7 @@ fonction VERIFIER(texte : chaine, options) : table
       finsi
       inserer(erreurs, {numero = t.numero, mot = souschaine(t.mot, longueur(el.prefixe) + 1), debut = t.debut + longueur(el.prefixe), ;
                         longueur = longueur(el.reste), ;
-                        suggestions = RMD_CASSE(SUGGESTIONS(el.reste, nsug), el.reste)})
+                        suggestions = RMD_SUG(el.reste, nsug)})
       boucler
     finsi
     && mot composé : chaque partie
@@ -282,9 +290,9 @@ fonction VERIFIER(texte : chaine, options) : table
       locale pos = t.debut
       pour chaque p dans parties
         si p <> "" et non RMD_ACCEPTE(p, connus)
-          locale sg = RMD_CASSE(SUGGESTIONS(w, nsug), w)
+          locale sg = RMD_SUG(w, nsug)
           si #sg = 0
-            sg = RMD_CASSE(SUGGESTIONS(p, nsug), p)
+            sg = RMD_SUG(p, nsug)
             inserer(erreurs, {numero = t.numero, mot = p, debut = pos, longueur = longueur(p), suggestions = sg})
           sinon
             inserer(erreurs, {numero = t.numero, mot = t.mot, debut = t.debut, longueur = t.longueur, suggestions = sg})
@@ -296,7 +304,7 @@ fonction VERIFIER(texte : chaine, options) : table
       boucler
     finsi
     inserer(erreurs, {numero = t.numero, mot = t.mot, debut = t.debut, longueur = t.longueur, ;
-                      suggestions = RMD_CASSE(SUGGESTIONS(w, nsug), w)})
+                      suggestions = RMD_SUG(w, nsug)})
   suivant
 retourner erreurs
 
@@ -339,7 +347,7 @@ fonction VERIFIERJSON(texte : chaine, options) : chaine
   lang["code"] = "fr"
   locale sw = {}
   sw["name"] = "remede"
-  sw["version"] = "1.0"
+  sw["version"] = "1.1"
   locale res = {}
   res["software"] = sw
   res["language"] = lang
@@ -352,7 +360,7 @@ fonction VERIFIERISPELL(texte : chaine, options) : chaine
   &&   & <mot> <nombre> <position>: <proposition>, <proposition>...
   &&   # <mot> <position>                 (aucune proposition)
   && position : à partir de 0 dans la ligne.
-  locale sortie = {"@(#) International Ispell Version 3.2.06 (but really remede 1.0)"}
+  locale sortie = {"@(#) International Ispell Version 3.2.06 (but really remede 1.1)"}
   pour chaque ligne dans decouper(remplacertexte(texte, car(13), ""), car(10))
     pour chaque e dans VERIFIER(ligne, options)
       si #e.suggestions > 0

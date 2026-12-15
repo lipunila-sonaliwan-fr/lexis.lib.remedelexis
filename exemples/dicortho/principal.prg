@@ -10,6 +10,7 @@ globale remede
 globale fen
 globale D            && contrôles et état de l'exemple
 ui = paquet("interface")
+ui.icone(fichier.joindre(systeme.dossierprogramme(), "lib", "remede.png"))   && icône des fenêtres
 ouvrirbase(":memoire:")              && base DuckDB de travail (l'index y est attaché)
 remede = paquet("remede")
 D = {pret = faux, erreurs = {}, historique = {}}
