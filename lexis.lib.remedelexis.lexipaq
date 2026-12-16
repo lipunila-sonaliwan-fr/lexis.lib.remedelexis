@@ -1,0 +1,22 @@
+# CC BY-NC-SA 4.0 - jean-marc "jihem" quere 2026 : fichier proposé par lexipaq
+nom           = lexis.lib.remedelexis
+version       = 1.1.0
+auteur        = jean-marc "jihem" quere
+description   = remede : dictionnaire français et correcteur orthographique pour Lexis+
+licence       = CC BY-NC-SA 4.0
+web           = https://github.com/lipunila-sonaliwan-fr/lexis.lib.remedelexis
+
+# Version de Lexis+ requise
+lexis         = >= 2.2.6
+
+# Bibliothèques copiées dans lib/ du projet
+bibliotheques = remede/distribution/lib/remede.lxb, remede/distribution/lib/remede.png
+
+# Données copiées à la racine du projet (base SQLite compressée, à extraire avant usage)
+donnees       = exemples/dicortho/remede1.4.db.7z
+
+# Paquets intégrés à Lexis+ utilisés (pour information)
+integres      = sqlite, json, fichier, interface
+
+# Paquets requis (nom et version minimale)
+# aucun
