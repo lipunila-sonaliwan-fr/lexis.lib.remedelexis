@@ -6,7 +6,7 @@
 ```
 > L'usage commercial n'est pas couvert par cette licence, contactez **metalab (at) sonaliwan.fr**.
 
-![](remede.png)
+![](remede/distribution/lib/remede.png)
 
 # remede : dictionnaire français et correcteur orthographique pour Lexis+
 
